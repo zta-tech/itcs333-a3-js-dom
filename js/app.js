@@ -2,14 +2,12 @@
 // You may wrap everything in a DOMContentLoaded handler or an IIFE.
 // Requirements: add / toggle-complete / delete / filter / counter,
 // using event delegation on #todo-list.
-
 document.addEventListener('DOMContentLoaded', function () {
+    const todoForm = document.querySelector('#todo-form');
     const todoInput = document.querySelector('#todo-input');
-    const addButton = document.querySelector('#add-btn');
     const listOfTodo = document.querySelector('#todo-list');
     const errorMessage = document.querySelector('#error-msg');
     const remainingTodoCount = document.querySelector('#counter');
-
     const allFilter = document.querySelector('#filter-all');
     const completedFilter = document.querySelector('#filter-done');
     const activeFilter = document.querySelector('#filter-active');
@@ -26,7 +24,9 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        remainingTodoCount.textContent = incompleteTodoCount + ' item' + (incompleteTodoCount !== 1 ? 's' : '') + ' left';
+        remainingTodoCount.textContent =
+            incompleteTodoCount + ' item' +
+            (incompleteTodoCount !== 1 ? 's' : '') + ' left';
     }
 
     function applyFilter() {
@@ -47,10 +47,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const text = todoInput.value.trim();
 
         if (text === '') {
+            errorMessage.classList.remove('hidden');
             errorMessage.hidden = false;
             return;
         }
 
+        errorMessage.classList.add('hidden');
         errorMessage.hidden = true;
 
         const listItem = document.createElement('li');
@@ -58,11 +60,15 @@ document.addEventListener('DOMContentLoaded', function () {
         const deleteButton = document.createElement('button');
 
         taskText.textContent = text;
+        taskText.classList.add('item-text');
+
         deleteButton.textContent = 'Delete';
         deleteButton.classList.add('delete-btn');
+        deleteButton.type = 'button';
 
         listItem.appendChild(taskText);
         listItem.appendChild(deleteButton);
+
         listOfTodo.appendChild(listItem);
 
         todoInput.value = '';
@@ -71,12 +77,9 @@ document.addEventListener('DOMContentLoaded', function () {
         updateCounter();
     }
 
-    addButton.addEventListener('click', addItem);
-
-    todoInput.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            addItem();
-        }
+    todoForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        addItem();
     });
 
     listOfTodo.addEventListener('click', function (event) {
@@ -87,8 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (event.target.classList.contains('delete-btn')) {
-            listOfTodo.removeChild(listItem);
-        } else if (event.target.tagName === 'SPAN') {
+            listItem.remove();
+        } else if (event.target.classList.contains('item-text')) {
             listItem.classList.toggle('completed');
         }
 
